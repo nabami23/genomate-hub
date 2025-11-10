@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html>
+
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Nabami Bioinformatics Hub 🧬</title>
+
+  <style>
+    body {
+    font-family: 'Poppins', sans-serif;
+    background: #eef3ff;
+    margin: 0;
+    padding: 0;
+  }
+
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, #007bff, #5a47f5);
+    color: white;
+    padding: 20px;
+    gap: 10px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+  }
+
+  header img {
+  width: 55px;
+  height: 55px;
+  border-radius: 50%;
+  animation: spin 6s linear infinite;
+  box-shadow: 0 0 15px rgba(255,255,255,0.6);
+}
+
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+  }
+
+  header h1 {
+    font-size: 1.8em;
+    margin: 0;
+  }
+
+  .container {
+    margin: 40px auto;
+    max-width: 700px;
+    background: white;
+    padding: 30px;
+    border-radius: 16px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+  }
+
+  textarea {
+    width: 100%;
+    height: 100px;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    padding: 10px;
+    font-size: 1em;
+    resize: vertical;
+  }
+
+  .buttons {
+    margin-top: 15px;
+  }
+
+  button {
+    background: #5a47f5;
+    color: white;
+    border: none;
+    padding: 10px 18px;
+    font-size: 1em;
+    border-radius: 8px;
+    cursor: pointer;
+    margin: 6px;
+    transition: background 0.3s;
+  }
+
+  button:hover {
+    background: #402dd9;
+  }
+
+  #result {
+    margin-top: 20px;
+    text-align: left;
+    font-size: 1.05em;
+    line-height: 1.6em;
+  }
+
+  canvas {
+    margin-top: 20px;
+  }
+
+  footer {
+    text-align: center;
+    margin: 50px 0 20px;
+    font-size: 0.9em;
+    color: #555;
+  }
+
+  footer a {
+    color: #007bff;
+    text-decoration: none;
+  }
+
+  footer a:hover {
+    text-decoration: underline;
+  }
+  </style>
+
+  
+</head>
+<body>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+
+
+
+
+<header>
+  <!-- You can replace this logo URL with your own -->
+  <img src="https://e7.pngegg.com/pngimages/12/843/png-clipart-cell-biology-chemistry-science-neet-%C2%B7-2018-science-logo-biology-thumbnail.png" alt="Logo">
+  <h1>GENOMATE🧬</h1>
+</header>
+
+<div class="container">
+  <h2>DNA Sequence Analyzer</h2>
+  <p>Enter your DNA sequence below (A, T, G, C):</p>
+  <textarea id="sequence" placeholder="Example: ATCGTTAACG..."></textarea>
+
+  <div class="buttons">
+    <button onclick="baseComposition()">Base Composition</button>
+    <button onclick="gcContent()">GC Content %</button>
+    <button onclick="reverseComplement()">Reverse Complement</button>
+    <button onclick="transcribeRNA()">DNA → RNA</button>
+  </div>
+
+  <div id="result"></div>
+  <canvas id="compositionChart"></canvas>
+</div>
+
+<footer>
+  Created with ❤️ by <b>Nabami Paul</b> | <a href="#">www.genomatehub.com</a><br>
+  Powered by JavaScript + Chart.js
+</footer>
+
+  <script>
+    let baseChart; // global variable for chart
+
+function getSequence() {
+  return document.getElementById("sequence").value.toUpperCase().replace(/[^ATGC]/g, '');
+}
+
+function baseComposition() {
+  const seq = getSequence();
+  const resultDiv = document.getElementById("result");
+  const ctx = document.getElementById("compositionChart").getContext("2d");
+
+  if (!seq.length) {
+    resultDiv.innerHTML = "❌ Please enter a valid DNA sequence.";
+    return;
+  }
+
+  const bases = { A: 0, T: 0, G: 0, C: 0 };
+  for (let b of seq) bases[b]++;
+
+  const total = seq.length;
+  resultDiv.innerHTML = `
+    <b>Sequence Length:</b> ${total} bases<br><br>
+    <b>Base Composition:</b><br>
+    A: ${(bases.A / total * 100).toFixed(2)}% (${bases.A})<br>
+    T: ${(bases.T / total * 100).toFixed(2)}% (${bases.T})<br>
+    G: ${(bases.G / total * 100).toFixed(2)}% (${bases.G})<br>
+    C: ${(bases.C / total * 100).toFixed(2)}% (${bases.C})<br>
+  `;
+
+  if (baseChart) baseChart.destroy();
+  baseChart = new Chart(ctx, {
+    type: "pie",
+    data: {
+      labels: ["A", "T", "G", "C"],
+      datasets: [{
+        data: [bases.A, bases.T, bases.G, bases.C],
+        backgroundColor: ["#007bff", "#ffc107", "#28a745", "#dc3545"]
+      }]
+    },
+    options: {
+      plugins: {
+        title: { display: true, text: "DNA Base Composition", font: { size: 18 } },
+        legend: { position: "bottom" }
+      }
+    }
+  });
+}
+
+function gcContent() {
+  const seq = getSequence();
+  const gc = ((seq.match(/[GC]/g) || []).length / seq.length * 100).toFixed(2);
+  const resultDiv = document.getElementById("result");
+  if (!seq.length) {
+    resultDiv.innerHTML = "❌ Please enter a valid DNA sequence.";
+    return;
+  }
+  resultDiv.innerHTML = `<b>GC Content:</b> ${gc}%`;
+}
+
+function reverseComplement() {
+  const seq = getSequence();
+  const resultDiv = document.getElementById("result");
+  if (!seq.length) {
+    resultDiv.innerHTML = "❌ Please enter a valid DNA sequence.";
+    return;
+  }
+  const complement = { A: "T", T: "A", G: "C", C: "G" };
+  const revComp = seq.split("").reverse().map(b => complement[b]).join("");
+  resultDiv.innerHTML = `<b>Reverse Complement:</b><br><code>${revComp}</code>`;
+}
+
+function transcribeRNA() {
+  const seq = getSequence();
+  const resultDiv = document.getElementById("result");
+  if (!seq.length) {
+    resultDiv.innerHTML = "❌ Please enter a valid DNA sequence.";
+    return;
+  }
+  const rna = seq.replace(/T/g, "U");
+  resultDiv.innerHTML = `<b>Transcribed RNA:</b><br><code>${rna}</code>`;
+}
+  </script>
+</body>
+</html>
