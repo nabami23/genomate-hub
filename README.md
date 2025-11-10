@@ -57,8 +57,7 @@ The Genomate Hub aims to:
 
 **Developed by:** *Nabami Paul*  
 💻 GitHub: [@nabamipaul](https://github.com/nabamipaul)  
-🌐 Website: [www.nabamibiohub.com](file:///D:/Downloads/genomate%20hub/genomate.hub.html)
-
+🌐 Website: file:///D:/Downloads/genomate%20hub/genomate.hub.html
 ---
 
  📜 License
